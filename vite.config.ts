@@ -8,7 +8,15 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       host: "0.0.0.0",
-      allowedHosts: ["6xc.ru"],
+    },
+    preview: {
+      port: 5173,
+      host: "0.0.0.0",
+      allowedHosts: [
+        "6xc.ru",
+        "www.6xc.ru",
+        "localhost"
+      ],
     },
     plugins: [react()],
     resolve: {

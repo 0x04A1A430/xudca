@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import {
-  MdCode,
-  MdFlashOn,
-  MdMemory,
-  MdMusicNote,
-  MdSecurity,
-  MdTerminal,
+    MdCode,
+    MdFlashOn,
+    MdMemory,
+    MdMusicNote,
+    MdSecurity,
+    MdTerminal,
 } from "react-icons/md";
 import { SiDiscord, SiGithub, SiGmail, SiTelegram, SiVk } from "react-icons/si";
 import Background from "./components/Background";
@@ -150,6 +150,8 @@ const App: React.FC = () => {
           pointerEvents: 'none'
         }}
       />
+      <SmoothCursor />
+      <SmoothScroll />
       <Background />
 
       <main className="max-w-6xl mx-auto px-8 py-24 md:py-48 space-y-24 relative">
