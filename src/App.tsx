@@ -351,8 +351,16 @@ const App: React.FC = () => {
               </div>
             </div>
             <div className="text-[11px] text-right uppercase space-y-3 font-black">
-              <p className="text-neutral-500 hover:text-red-900 transition-colors">
-                &copy; cy6su/xudca // Established.
+              <p className="text-neutral-500 transition-colors">
+                &copy;{" "}
+                <a
+                  href="https://github.com/0x04A1A430/xudca"
+                  target="_blank"
+                  className="hover:text-red-900 transition-colors"
+                >
+                  cy6su/xudca
+                </a>{" "}
+                // Established.
               </p>
               <div className="flex justify-end gap-2">
                 {[1, 2, 3, 4, 5].map((i) => (
