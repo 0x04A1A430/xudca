@@ -87,6 +87,10 @@ export const COPY = {
       ru: "cy6su, пишу с 2019 года, UTC+4, открыт к работе",
       en: "cy6su, writing code since 2019, UTC+4, open to work",
     },
+    note: {
+      ru: "начиналось как любопытство",
+      en: "it started as curiosity",
+    },
   },
   work: {
     title: { ru: "Пять вещей, которые работают", en: "Five things that keep running" },
@@ -111,9 +115,14 @@ export const COPY = {
       ru: "Telegram — самый быстрый способ. Остальное лежит на GitHub.",
       en: "Telegram is the fastest way. Everything else lives on GitHub.",
     },
+    signature: {
+      ru: "отвечаю обычно в тот же вечер",
+      en: "i usually answer the same evening",
+    },
   },
   footer: {
     source: { ru: "исходники", en: "source" },
+    clock: { ru: "сейчас у меня", en: "my time is" },
   },
   theme: { ru: "тьма", en: "dark" },
   themeAlt: { ru: "свет", en: "light" },
