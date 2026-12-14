@@ -172,7 +172,7 @@ export default function App() {
 
         <article>
           <div className="prose enter">
-            <p>{t(COPY.intro)}</p>
+            <p className="lead">{t(COPY.intro)}</p>
             <p className="lead-in">{t(COPY.projectsLead)}</p>
             <ul className="projects">
               {t(COPY.projects).map((p) => (
