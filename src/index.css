@@ -16,8 +16,7 @@
   --fg-light: #888888;
   --fg-soft: #6a6a6a;
   --rule: #7d7d7d4d;
-  --paper-line: #14110f12;
-  --paper-glow: #ffffffcc;
+  --paper-glow: #ffffffd9;
   --pill: #88888817;
   --pill-hover: #8888882b;
   --selection: #88888844;
@@ -49,8 +48,7 @@ html[data-theme="dark"] {
   --fg-light: #888888;
   --fg-soft: #9c9c9c;
   --rule: #ffffff26;
-  --paper-line: #f6f1e714;
-  --paper-glow: #ffffff0d;
+  --paper-glow: #ffffff10;
   --pill: #8888882e;
   --pill-hover: #88888845;
   --selection: #8888884d;
@@ -304,10 +302,40 @@ body {
 
 .projects li {
   display: grid;
-  grid-template-columns: 18px minmax(0, 15ch) minmax(0, 1fr) auto auto;
+  grid-template-columns: 18px minmax(0, 13ch) minmax(0, 1fr) auto auto;
   gap: 0.15rem 0.9rem;
   align-items: baseline;
   margin: 0 0 0.8em;
+}
+
+.projects li > .lang-icon {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.projects li > .pname {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.projects li > .note {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.projects li > .meta {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.projects li > .act {
+  grid-column: 5;
+  grid-row: 1;
+  align-self: baseline;
+}
+
+.projects li > .dossier {
+  grid-column: 2 / -1;
 }
 
 .projects a {
@@ -528,13 +556,31 @@ html[data-js="on"] .copied-flag {
   }
 
   .projects li {
-    grid-template-columns: 18px minmax(0, 1fr) auto auto;
-    gap: 0.15rem 0.7rem;
-    margin-bottom: 1em;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 0.1rem 0.7rem;
+    margin-bottom: 1.15em;
   }
 
-  .projects .note {
-    grid-column: 2 / span 2;
+  .projects li > .note {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+
+  .projects li > .meta {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .projects li > .act {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    justify-self: start;
+    margin-top: 0.2rem;
+  }
+
+  .projects li > .dossier {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 }
 
@@ -688,16 +734,8 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(120% 90% at 50% -20%, var(--paper-glow), transparent 70%),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 27px,
-      var(--paper-line) 27px,
-      var(--paper-line) 28px
-    );
-  background-attachment: fixed, fixed;
+  background-image: radial-gradient(115% 85% at 50% -18%, var(--paper-glow), transparent 72%);
+  background-attachment: fixed;
 }
 
 .page {
