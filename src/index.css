@@ -65,77 +65,41 @@ html.dark body {
 
 /* ---------- header ---------- */
 
-.logo {
+.me {
   position: absolute;
   top: 1.5rem;
   left: 1.5rem;
-  width: 3rem;
-  height: 3rem;
-  color: #222;
-  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0.9;
+  transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index: 40;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease;
-}
-
-html.dark .logo {
-  color: #fdfdfd;
 }
 
 @media (min-width: 1280px) {
-  .logo {
+  .me {
     position: fixed;
   }
 }
 
-.logo:hover {
-  transform: rotate(-10deg);
+.me:hover {
+  opacity: 1;
+  transform: scale(1.06);
 }
 
-.logo svg {
+.me img {
   width: 100%;
   height: 100%;
-  overflow: visible;
-}
-
-.logo svg rect {
-  stroke-dasharray: 190;
-  stroke-dashoffset: 190;
-  animation: dash 1.2s 0.1s ease-out forwards;
-}
-
-.logo svg path {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pop 0.45s 0.75s ease-out forwards;
-}
-
-@keyframes dash {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  object-fit: cover;
+  display: block;
 }
 
 .nav {
-  display: grid;
-  grid-template-columns: auto max-content;
-  width: 100%;
+  display: flex;
+  justify-content: flex-end;
   padding: 2rem;
-}
-
-.nav > * {
-  margin: auto 0;
 }
 
 .nav .right {
@@ -194,14 +158,17 @@ html.dark .logo {
   height: 100%;
 }
 
+.link-btn.ico {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
 /* ---------- layout ---------- */
 
 main {
   padding: 2.5rem 1.75rem;
   overflow-x: hidden;
 }
-
-/* ---------- prose ---------- */
 
 .prose {
   --fg-light: #888;
@@ -222,13 +189,16 @@ html.dark .prose {
   --fg-deeper: #fff;
 }
 
+.prose.head {
+  margin-bottom: 2rem;
+}
+
 .prose h1 {
   color: var(--fg-deeper);
-  margin: 0 0 0.888889em;
+  margin: 0;
   font-size: 2.25em;
   font-weight: 800;
   line-height: 1.11111;
-  letter-spacing: -0.02em;
 }
 
 .prose h2 {
@@ -249,7 +219,7 @@ html.dark .prose {
   font-weight: 600;
 }
 
-.prose a:not(.magic) {
+.prose a:not(.magic, .item-title) {
   color: inherit;
   font-weight: inherit;
   text-decoration: none;
@@ -257,7 +227,7 @@ html.dark .prose {
   transition: border 0.3s ease-in-out;
 }
 
-.prose a:not(.magic):hover {
+.prose a:not(.magic, .item-title):hover {
   border-bottom-color: var(--fg);
 }
 
@@ -302,62 +272,100 @@ html.dark .prose {
   background-size: cover;
 }
 
-/* ---------- lists ---------- */
+/* ---------- projects ---------- */
 
-.items {
-  margin: 0;
+.projects {
+  max-width: 65ch;
+  margin: 0 auto;
 }
 
-.item {
-  padding: 0.55rem 0 0.65rem;
-  border-bottom: 1px solid #8881;
+.projects h2 {
+  color: #222;
+  margin: 2em 0 1em;
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.33333;
+  scroll-margin-top: 2rem;
+  transition: color 0.25s ease;
 }
 
-.item:first-child {
-  border-top: 1px solid #8881;
+html.dark .projects h2 {
+  color: #ddd;
 }
 
-.item-head {
-  display: flex;
-  align-items: baseline;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
-.item-title {
-  font-weight: 500;
-  color: var(--fg-deep);
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.5rem 0.875rem 0.875rem;
+  border-radius: 6px;
   text-decoration: none;
-  border-bottom: 1px solid #7d7d7d4d;
-  transition: border-color 0.3s ease;
+  color: inherit;
+  font-size: 1.0625rem;
+  transition: background-color 0.15s ease, opacity 0.2s ease;
 }
 
-.item-title:hover {
-  border-bottom-color: var(--fg);
+.card:hover {
+  background: #8881;
 }
 
-.item-title.plain {
-  border-bottom: none;
+.card-icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0.35rem 0.75rem 0 0;
+  color: var(--fg-deep, #222);
+  opacity: 0.45;
 }
 
-.item-year {
-  margin-left: auto;
-  font-size: 0.8rem;
-  opacity: 0.5;
-  white-space: nowrap;
+html.dark .card-icon {
+  color: #ddd;
+  opacity: 0.35;
 }
 
-.item-note {
-  margin: 0.3rem 0 0;
-  font-size: 0.925rem;
-  line-height: 1.65;
-  opacity: 0.75;
+.card-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  font-weight: 500;
+  color: #222;
+  line-height: 1.5;
+  transition: color 0.25s ease;
+}
+
+html.dark .card-title {
+  color: #ddd;
+}
+
+.card-note {
+  margin-top: 0.1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #888;
+}
+
+.foot {
+  margin-top: 2.5rem;
 }
 
 .social {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.1rem;
-  margin-top: -0.2rem;
+  gap: 0.5rem 1.2rem;
+  margin-top: -0.4rem;
 }
 
 .social a {
@@ -365,7 +373,7 @@ html.dark .prose {
   align-items: center;
   gap: 0.35rem;
   border-bottom: none !important;
-  opacity: 0.75;
+  opacity: 0.8;
   transition: opacity 0.2s;
 }
 
@@ -382,8 +390,7 @@ html.dark .prose {
 }
 
 .copyright {
-  margin-top: 2.5rem;
-  margin-bottom: 0.5rem;
+  margin: 1.75rem 0 0;
 }
 
 /* ---------- motion ---------- */
@@ -418,41 +425,37 @@ html.dark .prose {
   .slide-enter-content > :nth-child(4) { --enter-stage: 4; }
   .slide-enter-content > :nth-child(5) { --enter-stage: 5; }
   .slide-enter-content > :nth-child(6) { --enter-stage: 6; }
-  .slide-enter-content > :nth-child(7) { --enter-stage: 7; }
-  .slide-enter-content > :nth-child(8) { --enter-stage: 8; }
-  .slide-enter-content > :nth-child(9) { --enter-stage: 9; }
 }
 
 /* ---------- responsive ---------- */
 
 @media (max-width: 640px) {
   .nav {
-    padding: 1.1rem 1.25rem 0.4rem 4.75rem;
-    grid-template-columns: 1fr;
-    justify-items: end;
+    padding: 1.25rem;
+  }
+
+  .me {
+    top: 1.05rem;
+    left: 1rem;
+    width: 2rem;
+    height: 2rem;
   }
 
   .nav .right {
-    gap: 0.9rem;
-  }
-
-  .nav a {
-    font-size: 0.9rem;
-  }
-
-  .logo {
-    top: 0.9rem;
-    left: 1rem;
-    width: 2.4rem;
-    height: 2.4rem;
+    gap: 1rem;
   }
 
   main {
-    padding: 1.75rem 1.25rem 2.5rem;
+    padding: 1.5rem 1.25rem 2.5rem;
   }
 
   .prose h1 {
     font-size: 2em;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
   }
 
   .magic {

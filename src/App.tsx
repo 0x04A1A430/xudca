@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { COPY, LINKS, NOTES, PROJECTS } from "./content";
-import { formatDate, useLang, useTheme } from "./lib";
+import { COPY, LINKS, PROJECTS } from "./content";
+import type { Lang } from "./lib";
+import { useLang, useTheme } from "./lib";
 
 function MagicLink({
   href,
@@ -12,12 +13,7 @@ function MagicLink({
   children: ReactNode;
 }) {
   return (
-    <a
-      className="magic"
-      href={href}
-      target={href.startsWith("http") ? "_blank" : undefined}
-      rel="noopener noreferrer"
-    >
+    <a className="magic" href={href} target="_blank" rel="noopener noreferrer">
       {icon ? (
         <span className="magic-icon" style={{ backgroundImage: `url('${icon}')` }} />
       ) : null}
@@ -50,25 +46,57 @@ const Icon = {
   ),
 };
 
+const projectIcon: Record<string, ReactNode> = {
+  terminal: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z" />
+      <path d="M7 10l2.5 2L7 14M12.5 14.5H17" />
+    </svg>
+  ),
+  train: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="3.5" width="14" height="13" rx="3" />
+      <path d="M5 11h14M9 20l-1.5 2M15 20l1.5 2" />
+      <circle cx="9" cy="14" r=".9" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="14" r=".9" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  pin: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3.5c3 0 5 2.1 5 4.8 0 3.6-5 10.2-5 10.2S7 11.9 7 8.3c0-2.7 2-4.8 5-4.8Z" />
+      <circle cx="12" cy="8.2" r="1.9" />
+      <path d="M5 21h14" />
+    </svg>
+  ),
+  note: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 18V6.5l10-2v11" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="16.5" cy="15.5" r="2.5" />
+    </svg>
+  ),
+  box: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3 20.5 7.5v9L12 21 3.5 16.5v-9L12 3Z" />
+      <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" />
+    </svg>
+  ),
+};
+
 export default function App() {
   const [dark, setDark] = useTheme();
   const [lang, setLang] = useLang();
-  const t = <T,>(value: Record<string, T>) => value[lang] as T;
+  const t = (r: Record<Lang, string>) => r[lang];
 
   return (
     <>
-      <a className="logo" href="#top" aria-label="cy6su">
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="41" height="41" rx="12" stroke="currentColor" strokeWidth="2.5" opacity=".35" />
-          <path d="M16 16.5 32 31.5M32 16.5 16 31.5" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
-        </svg>
+      <a className="me" href={LINKS.github} target="_blank" rel="noopener noreferrer" title="cy6su">
+        <img src="https://github.com/0x04A1A430.png" alt="cy6su" width={72} height={72} />
       </a>
 
       <header className="nav">
-        <div />
         <nav className="right">
-          <a href="#projects">{t(COPY.nav.projects)}</a>
-          <a href="#notes">{t(COPY.nav.notes)}</a>
+          <a href="#projects">{t(COPY.projectsTitle)}</a>
           <a href={LINKS.github} target="_blank" rel="noopener noreferrer" title="GitHub">
             <span className="ico">{Icon.github}</span>
           </a>
@@ -89,61 +117,42 @@ export default function App() {
       </header>
 
       <main id="top">
-        <div className="prose">
-          <h1 className="slide-enter-50">{COPY.name}</h1>
+        <div className="prose head">
+          <h1 className="slide-enter-50">cy6su</h1>
         </div>
 
         <article className="prose slide-enter-content">
-          <p>{t(COPY.intro)[0]}</p>
+          <p>{COPY.intro[lang]}</p>
           <p>
-            {
-              lang === "en"
-                ? "Python most days: Telegram bots, payment flows, panels and cron jobs nobody wants to think about — "
-                : "Чаще всего Python: Telegram-боты, платежи, панели и cron-задачи, о которых никто не хочет думать — "
-            }
             <MagicLink href={LINKS.remnawave} icon="https://github.com/0x04A1A430.png">
               x1lagent
             </MagicLink>{" "}
             <MagicLink href={LINKS.konduktor} icon="https://github.com/0x04A1A430.png">
               Journey.
             </MagicLink>
-            {lang === "en"
-              ? ". Swift and C# when the job leaves the server."
-              : ". Swift и C#, когда задача уходит с сервера."}
+            <br />
+            {COPY.stack[lang]}
           </p>
-          <p>{t(COPY.intro)[2]}</p>
+        </article>
 
+        <section className="projects">
           <h2 id="projects">{t(COPY.projectsTitle)}</h2>
-          <div className="items">
+          <div className="grid">
             {PROJECTS.map((p) => (
-              <div className="item" key={p.name}>
-                <div className="item-head">
-                  <a className="item-title" href={p.href} target="_blank" rel="noopener noreferrer">
-                    {p.name}
-                  </a>
-                  <span className="item-year">{p.year}</span>
-                </div>
-                <p className="item-note">{t(p.note)}</p>
-              </div>
+              <a className="card" key={p.name} href={p.href} target="_blank" rel="noopener noreferrer">
+                <span className="card-icon">{projectIcon[p.icon]}</span>
+                <span className="card-body">
+                  <span className="card-title">{p.name}</span>
+                  <span className="card-note">{t(p.note)}</span>
+                </span>
+              </a>
             ))}
           </div>
+        </section>
 
-          <h2 id="notes">{t(COPY.notesTitle)}</h2>
-          <div className="items">
-            {NOTES.map((n) => (
-              <div className="item" key={n.date}>
-                <div className="item-head">
-                  <span className="item-title plain">{t(n.title)}</span>
-                  <span className="item-year">{formatDate(n.date, lang)}</span>
-                </div>
-                <p className="item-note">{t(n.lead)}</p>
-              </div>
-            ))}
-          </div>
-
+        <div className="prose foot">
           <hr />
-
-          <p className="op50 small">{t(COPY.findMe)}</p>
+          <p className="op50">{t(COPY.findMe)}</p>
           <p className="social">
             <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
               <span className="ico">{Icon.github}</span> GitHub
@@ -152,15 +161,12 @@ export default function App() {
               <span className="ico">{Icon.telegram}</span> Telegram
             </a>
           </p>
-        </article>
-
-        <div className="prose copyright">
-          <span className="op50 small">
+          <p className="op50 small copyright">
             © 2026 cy6su ·{" "}
             <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
               {lang === "en" ? "source" : "исходники"}
             </a>
-          </span>
+          </p>
         </div>
       </main>
     </>
