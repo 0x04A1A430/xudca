@@ -3,34 +3,17 @@ import { COPY, LINKS, PROJECTS } from "./content";
 import type { Lang } from "./lib";
 import { useLang, useTheme } from "./lib";
 
-function MagicLink({
-  href,
-  icon,
-  children,
-}: {
-  href: string;
-  icon?: string;
-  children: ReactNode;
-}) {
-  return (
-    <a className="magic" href={href} target="_blank" rel="noopener noreferrer">
-      {icon ? (
-        <span className="magic-icon" style={{ backgroundImage: `url('${icon}')` }} />
-      ) : null}
-      {children}
-    </a>
-  );
-}
+const t = (r: Record<Lang, string>, lang: Lang) => r[lang];
 
-const Icon = {
+const Glyph = {
   sun: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-      <circle cx="12" cy="12" r="4.2" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
     </svg>
   ),
   moon: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" />
     </svg>
   ),
@@ -44,41 +27,46 @@ const Icon = {
       <path d="M21.9 4.3 18.9 19c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.9L18 6.1c.4-.3-.1-.5-.6-.2L7.2 12.3l-4.7-1.5c-1-.3-1-1 .2-1.5L20.6 2.6c.9-.3 1.6.2 1.3 1.7Z" />
     </svg>
   ),
+  arrow: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12h13M13 6.5 18.5 12 13 17.5" />
+    </svg>
+  ),
 };
 
-const projectIcon: Record<string, ReactNode> = {
+const projectGlyph: Record<string, ReactNode> = {
   terminal: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z" />
-      <path d="M7 10l2.5 2L7 14M12.5 14.5H17" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+      <path d="M6.5 10 9 12.5 6.5 15M12.5 15H17" />
     </svg>
   ),
   train: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="5" y="3.5" width="14" height="13" rx="3" />
-      <path d="M5 11h14M9 20l-1.5 2M15 20l1.5 2" />
-      <circle cx="9" cy="14" r=".9" fill="currentColor" stroke="none" />
-      <circle cx="15" cy="14" r=".9" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="3" width="14" height="13" rx="3.2" />
+      <path d="M5 11h14M8.5 20.5 7 22M15.5 20.5 17 22" />
+      <circle cx="9" cy="14" r=".85" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="14" r=".85" fill="currentColor" stroke="none" />
     </svg>
   ),
   pin: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3.5c3 0 5 2.1 5 4.8 0 3.6-5 10.2-5 10.2S7 11.9 7 8.3c0-2.7 2-4.8 5-4.8Z" />
-      <circle cx="12" cy="8.2" r="1.9" />
-      <path d="M5 21h14" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3.2c3.1 0 5.2 2.2 5.2 5 0 3.7-5.2 10.6-5.2 10.6S6.8 11.9 6.8 8.2c0-2.8 2.1-5 5.2-5Z" />
+      <circle cx="12" cy="8" r="1.9" />
+      <path d="M4.5 21h15" />
     </svg>
   ),
   note: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 18V6.5l10-2v11" />
-      <circle cx="6.5" cy="18" r="2.5" />
-      <circle cx="16.5" cy="15.5" r="2.5" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 18V6.2l10-2v11" />
+      <circle cx="6.4" cy="18" r="2.6" />
+      <circle cx="16.4" cy="15.2" r="2.6" />
     </svg>
   ),
   box: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3 20.5 7.5v9L12 21 3.5 16.5v-9L12 3Z" />
-      <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2.8 20.7 7.4v9.2L12 21.2 3.3 16.6V7.4L12 2.8Z" />
+      <path d="M3.3 7.4 12 12l8.7-4.6M12 12v9.2" />
     </svg>
   ),
 };
@@ -86,89 +74,116 @@ const projectIcon: Record<string, ReactNode> = {
 export default function App() {
   const [dark, setDark] = useTheme();
   const [lang, setLang] = useLang();
-  const t = (r: Record<Lang, string>) => r[lang];
 
   return (
-    <>
-      <a className="me" href={LINKS.github} target="_blank" rel="noopener noreferrer" title="cy6su">
-        <img src="https://github.com/0x04A1A430.png" alt="cy6su" width={72} height={72} />
-      </a>
-
-      <header className="nav">
-        <nav className="right">
-          <a href="#projects">{t(COPY.projectsTitle)}</a>
-          <a href={LINKS.github} target="_blank" rel="noopener noreferrer" title="GitHub">
-            <span className="ico">{Icon.github}</span>
+    <div className="shell">
+      <header className="top">
+        <a className="mark" href="#top" aria-label={COPY.name}>
+          <span className="mark-dot" />
+          {COPY.name}
+        </a>
+        <span className="status">
+          <span className="pulse" />
+          {t(COPY.availability, lang)}
+        </span>
+        <nav className="top-nav">
+          <a href={LINKS.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <span className="ico">{Glyph.github}</span>
           </a>
-          <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer" title="Telegram">
-            <span className="ico">{Icon.telegram}</span>
+          <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+            <span className="ico">{Glyph.telegram}</span>
           </a>
-          <button
-            className="link-btn"
-            onClick={() => setLang(lang === "en" ? "ru" : "en")}
-            title={t(COPY.lang)}
-          >
+          <button className="text-btn" onClick={() => setLang(lang === "en" ? "ru" : "en")}>
             {lang === "en" ? "RU" : "EN"}
           </button>
-          <button className="link-btn ico" onClick={() => setDark(!dark)} title={t(COPY.theme)}>
-            {dark ? Icon.sun : Icon.moon}
+          <button className="ico" onClick={() => setDark(!dark)} aria-label={t(COPY.theme, lang)}>
+            {dark ? Glyph.sun : Glyph.moon}
           </button>
         </nav>
       </header>
 
       <main id="top">
-        <div className="prose head">
-          <h1 className="slide-enter-50">cy6su</h1>
-        </div>
+        <section className="hero">
+          <p className="eyebrow rise">{t(COPY.eyebrow, lang)}</p>
+          <h1 className="display">
+            cy6su<span className="display-dot">.</span>
+          </h1>
+          <p className="statement rise">{t(COPY.statement, lang)}</p>
 
-        <article className="prose slide-enter-content">
-          <p>{COPY.intro[lang]}</p>
-          <p>
-            <MagicLink href={LINKS.remnawave} icon="https://github.com/0x04A1A430.png">
-              x1lagent
-            </MagicLink>{" "}
-            <MagicLink href={LINKS.konduktor} icon="https://github.com/0x04A1A430.png">
-              Journey.
-            </MagicLink>
-            <br />
-            {COPY.stack[lang]}
-          </p>
-        </article>
-
-        <section className="projects">
-          <h2 id="projects">{t(COPY.projectsTitle)}</h2>
-          <div className="grid">
-            {PROJECTS.map((p) => (
-              <a className="card" key={p.name} href={p.href} target="_blank" rel="noopener noreferrer">
-                <span className="card-icon">{projectIcon[p.icon]}</span>
-                <span className="card-body">
-                  <span className="card-title">{p.name}</span>
-                  <span className="card-note">{t(p.note)}</span>
-                </span>
-              </a>
-            ))}
-          </div>
+          <dl className="meta rise">
+            <div>
+              <dt>{t(COPY.metaLabels.tz, lang)}</dt>
+              <dd>{COPY.metaValues.tz}</dd>
+            </div>
+            <div>
+              <dt>{t(COPY.metaLabels.focus, lang)}</dt>
+              <dd>{t(COPY.metaValues.focus, lang)}</dd>
+            </div>
+            <div>
+              <dt>{t(COPY.metaLabels.stack, lang)}</dt>
+              <dd>{COPY.metaValues.stack}</dd>
+            </div>
+            <div>
+              <dt>{t(COPY.metaLabels.since, lang)}</dt>
+              <dd>{COPY.metaValues.since}</dd>
+            </div>
+          </dl>
         </section>
 
-        <div className="prose foot">
-          <hr />
-          <p className="op50">{t(COPY.findMe)}</p>
-          <p className="social">
-            <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
-              <span className="ico">{Icon.github}</span> GitHub
-            </a>
-            <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
-              <span className="ico">{Icon.telegram}</span> Telegram
-            </a>
-          </p>
-          <p className="op50 small copyright">
-            © 2026 cy6su ·{" "}
-            <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
-              {lang === "en" ? "source" : "исходники"}
-            </a>
-          </p>
-        </div>
+        <section className="block">
+          <h2 className="label">
+            <span>01</span>
+            {t(COPY.workTitle, lang)}
+          </h2>
+          <ul className="work">
+            {PROJECTS.map((p, i) => (
+              <li key={p.name}>
+                <a className="row" href={p.href} target="_blank" rel="noopener noreferrer">
+                  <span className="row-index">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="row-main">
+                    <span className="row-head">
+                      <span className="row-title">{p.name}</span>
+                      <span className="row-meta">{t(p.meta, lang)}</span>
+                    </span>
+                    <span className="row-note">{t(p.note, lang)}</span>
+                  </span>
+                  <span className="row-glyph">{projectGlyph[p.icon]}</span>
+                  <span className="row-arrow">{Glyph.arrow}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="block about">
+          <h2 className="label">
+            <span>02</span>
+            {t(COPY.aboutTitle, lang)}
+          </h2>
+          <p className="prose-p">{t(COPY.about, lang)}</p>
+        </section>
+
+        <section className="block contact">
+          <h2 className="label">
+            <span>03</span>
+            {t(COPY.contactTitle, lang)}
+          </h2>
+          <p className="prose-p">{t(COPY.contactNote, lang)}</p>
+          <a className="cta" href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
+            <span>{t(COPY.contactLine, lang)}</span>
+            <span className="cta-handle">@cy6su</span>
+            <span className="cta-arrow">{Glyph.arrow}</span>
+          </a>
+        </section>
       </main>
-    </>
+
+      <footer className="bottom">
+        <span>© 2026 cy6su</span>
+        <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
+          {lang === "en" ? "source" : "исходники"}
+        </a>
+        <span className="bottom-far">UTC+4</span>
+      </footer>
+    </div>
   );
 }
