@@ -1,167 +1,151 @@
-import { useEffect, useRef, useState } from "react";
-import { COPY, LINKS, PROJECTS } from "./content";
-import type { Lang } from "./lib";
+import { Fragment, useEffect, useState } from "react";
+import { COPY, LINKS } from "./content";
 import { useLang, useTheme } from "./lib";
 
-function useReadProgress() {
-  const ref = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const box = el.getBoundingClientRect();
-      const total = box.height - window.innerHeight;
-      const seen = Math.min(Math.max(-box.top, 0), Math.max(total, 1));
-      el.style.setProperty("--read", (total > 0 ? seen / total : 1).toFixed(4));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  return ref;
+function Pill({ label, href }: { label: string; href: string }) {
+  return (
+    <a className="pill" href={href} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
 }
 
-function useClock(lang: Lang) {
-  const [now, setNow] = useState(() => new Date());
+const GitHubIcon = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path
+      fill="currentColor"
+      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+    />
+  </svg>
+);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
+const TelegramIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      fill="currentColor"
+      d="M21.9 4.3 18.9 19c-.2 1-.9 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.7-7.9c.4-.3-.1-.5-.6-.2L6.9 12.9 2.2 11.4c-1-.3-1-1 .2-1.5l18-7c.8-.3 1.6.2 1.5 1.4Z"
+    />
+  </svg>
+);
 
-  return new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "en-GB", {
-    timeZone: "Asia/Dubai",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(now);
-}
+const SunIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" />
+    </g>
+  </svg>
+);
+
+const MoonIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const ArrowUpIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 export default function App() {
   const [dark, setDark] = useTheme();
   const [lang, setLang] = useLang();
-  const main = useReadProgress();
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const sections = Array.from(document.querySelectorAll("main > section"));
-    if (!sections.length || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) entry.target.classList.toggle("seen", entry.isIntersecting);
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    sections.forEach((section) => io.observe(section));
-    return () => io.disconnect();
+    document.documentElement.dataset.js = "on";
+    const onScroll = () => setScrolled(window.scrollY > 400);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const clock = useClock(lang);
-  const t = (r: Record<Lang, string>) => r[lang];
+
+  const t = <T,>(pair: { ru: T; en: T }) => pair[lang];
 
   return (
     <div className="page">
-      <header className="masthead">
-        <a className="wordmark" href="#top">
-          cy6su<span className="wordmark-full">.</span>
+      <header className="site-header">
+        <a className="logo" href="#top" aria-label={COPY.name}>
+          <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="7" className="ring" />
+            <path d="M50 16v34l24 17" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" className="hand" />
+          </svg>
         </a>
-        <nav className="masthead-nav">
-          <a href="#work">{t(COPY.nav.work)}</a>
-          <a href="#about">{t(COPY.nav.about)}</a>
-          <a href="#contact">{t(COPY.nav.contact)}</a>
+
+        <nav className="nav">
+          <div className="spacer" />
+          <div className="right">
+            <button type="button" className="lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")} title={t(COPY.lang)}>
+              {lang === "ru" ? "EN" : "RU"}
+            </button>
+            <a href={LINKS.github} title="GitHub" target="_blank" rel="noopener noreferrer">
+              <GitHubIcon />
+            </a>
+            <a href={LINKS.telegram} title="Telegram" target="_blank" rel="noopener noreferrer">
+              <TelegramIcon />
+            </a>
+            <button type="button" className="theme" onClick={() => setDark(!dark)} title={dark ? t(COPY.themeAlt) : t(COPY.theme)}>
+              {dark ? <SunIcon /> : <MoonIcon />}
+            </button>
+          </div>
         </nav>
-        <div className="masthead-tools">
-          <button
-            className="tool"
-            onClick={() => setLang(lang === "en" ? "ru" : "en")}
-            aria-label={lang === "en" ? "Переключить на русский" : "Switch to English"}
-          >
-            {lang === "en" ? "по-русски" : "in english"}
-          </button>
-          <button
-            className="tool"
-            onClick={() => setDark(!dark)}
-            aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"}
-          >
-            {dark ? t(COPY.themeAlt) : t(COPY.theme)}
-          </button>
-        </div>
       </header>
 
-      <main id="top" ref={main as React.RefObject<HTMLElement>}>
-        <section className="hero">
-          <h1>{t(COPY.hero.title)}</h1>
-          <p className="lead">{t(COPY.hero.lead)}</p>
-          <p className="hero-foot">
-            <a className="action" href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
-              {t(COPY.hero.action)}
-            </a>
-          </p>
-          <p className="signed">{t(COPY.hero.signed)}</p>
-        </section>
+      <main id="top" className="main">
+        <div className="prose head">
+          <h1 className="enter-early">{COPY.name}</h1>
+        </div>
 
-        <section className="work" id="work">
-          <h2>{t(COPY.work.title)}</h2>
-          <ol className="tether">
-            {PROJECTS.map((p) => (
-              <li className="tag" key={p.name}>
-                <span className="tag-initial" aria-hidden="true">
-                  {p.name[0]}
-                </span>
-                <h3>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer">
-                    {p.name}
-                  </a>
-                </h3>
-                <p className="tech">{p.tech}</p>
-                <p className="note">{t(p.note)}</p>
-                <a className="tag-link" href={p.href} target="_blank" rel="noopener noreferrer">
-                  {t(COPY.work.link)}
-                </a>
-              </li>
+        <article>
+          <div className="prose enter">
+            <p>{t(COPY.intro)}</p>
+            {t(COPY.lines).map((line) => (
+              <p key={line.before}>
+                {line.before}{" "}
+                {line.items.map(([label, href], i) => (
+                  <Fragment key={label}>
+                    {i > 0 ? " " : null}
+                    <Pill label={label} href={href} />
+                  </Fragment>
+                ))}
+              </p>
             ))}
-          </ol>
-        </section>
+            <p>{t(COPY.craft)}</p>
+            <hr />
+            <p>{t(COPY.findMe)}</p>
+            <p className="social">
+              <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
+                <GitHubIcon /> GitHub
+              </a>
+              <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
+                <TelegramIcon /> Telegram
+              </a>
+            </p>
+            <p>{t(COPY.orWrite)}</p>
+          </div>
+        </article>
 
-        <section className="about" id="about">
-          <h2>{t(COPY.about.title)}</h2>
-          {COPY.about.body[lang].map((paragraph) => (
-            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-          ))}
-        </section>
-
-        <section className="contact" id="contact">
-          <h2>{t(COPY.contact.title)}</h2>
-          <a className="handle" href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
-            @cy6su
-          </a>
-          <p className="note">{t(COPY.contact.note)}</p>
-          <p className="aside">{t(COPY.contact.aside)}</p>
-        </section>
+        <div className="prose copyright">
+          <span className="small muted">© 2026 cy6su</span>
+          <span className="small muted">
+            <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
+              {t(COPY.source)}
+            </a>
+          </span>
+        </div>
       </main>
 
-      <footer className="colophon">
-        <span>© 2026 cy6su</span>
-        <span className="clock">
-          {t(COPY.footer.clock)} {clock}, UTC+4
-        </span>
-        <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
-          {t(COPY.footer.source)}
-        </a>
-        <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>
-      </footer>
+      <button type="button" className={scrolled ? "to-top shown" : "to-top"} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} title={t(COPY.toTop)} aria-label={t(COPY.toTop)}>
+        <ArrowUpIcon />
+      </button>
     </div>
   );
 }
