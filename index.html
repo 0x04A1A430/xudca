@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,21 +7,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Piazzolla:wght@400;500;600&family=Golos+Text:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <title>cy6su</title>
     <meta name="author" content="cy6su" />
-    <meta name="description" content="cy6su — Python bots, automation and small iOS utilities." />
+    <meta name="description" content="cy6su — боты, сервисы и небольшие приложения, которые должны работать." />
     <meta property="og:title" content="cy6su" />
-    <meta property="og:description" content="Python bots, automation and small iOS utilities." />
-    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta property="og:description" content="Боты, сервисы и небольшие приложения, которые должны работать." />
+    <meta name="theme-color" content="#f4f1f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181416" media="(prefers-color-scheme: dark)" />
     <script>
       ;(() => {
         const stored = localStorage.getItem("theme");
-        const dark = stored ? stored === "dark" : true;
-        document.documentElement.classList.toggle("dark", dark);
+        const dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
       })();
     </script>
   </head>

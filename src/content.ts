@@ -11,107 +11,110 @@ export const LINKS = {
   heroku: "https://github.com/0x04A1A430/Heroku",
 };
 
-export type ProjectIcon = "terminal" | "train" | "pin" | "note" | "box";
-
 export type Project = {
   name: string;
   href: string;
-  icon: ProjectIcon;
-  meta: Record<Lang, string>;
+  tech: string;
   note: Record<Lang, string>;
 };
 
 export const PROJECTS: Project[] = [
   {
     name: "x1lagent",
-    icon: "terminal",
     href: LINKS.remnawave,
-    meta: { en: "Telegram · Python", ru: "Telegram · Python" },
+    tech: "Python, aiogram, PostgreSQL",
     note: {
-      en: "Sells and runs VPN subscriptions on top of the Remnawave panel — user cabinet, 15+ payment systems, referrals, promo codes.",
-      ru: "Продаёт и обслуживает VPN-подписки поверх панели Remnawave — кабинет, 15+ платёжек, рефералка, промокоды.",
+      ru: "Бот, который продаёт и обслуживает VPN-подписки поверх панели Remnawave: кабинет, пятнадцать платёжных систем, рефералка, промокоды.",
+      en: "A bot that sells and runs VPN subscriptions on top of the Remnawave panel: cabinet, fifteen payment systems, referrals, promo codes.",
     },
   },
   {
     name: "Journey.",
-    icon: "train",
     href: LINKS.konduktor,
-    meta: { en: "iOS · Swift", ru: "iOS · Swift" },
+    tech: "Swift, iOS 16+",
     note: {
-      en: "Train car attendants' app: countdown to the next station, delay tracking, the route drawn on real OSM tracks, carriage handover, offline.",
-      ru: "Приложение для проводника: отсчёт до станции, отставание, маршрут по реальным путям OSM, приёмка и сдача вагона, офлайн.",
+      ru: "Приложение для проводника: отсчёт до станции, отставание от графика, маршрут по настоящим путям, приёмка и сдача вагона, работа без сети.",
+      en: "An app for train conductors: countdown to the next station, delay against the timetable, the route on real tracks, carriage handover, works offline.",
     },
   },
   {
     name: "SmartPins",
-    icon: "pin",
     href: LINKS.smartpins,
-    meta: { en: "Windows · C#", ru: "Windows · C#" },
+    tech: "C#, .NET 8, Windows",
     note: {
-      en: "Keeps any window above the others on Windows 10/11 — global hotkey, click-to-pin mode, neon border, blacklist by process.",
-      ru: "Держит любое окно поверх остальных в Windows 10/11 — глобальная клавиша, режим клика по окну, неоновая рамка, чёрный список.",
+      ru: "Держит любое окно поверх остальных: горячая клавиша, режим клика по окну, неоновая рамка, чёрный список по имени процесса.",
+      en: "Keeps any window above the rest: a hotkey, click-to-pin mode, a neon border, a blacklist by process name.",
     },
   },
   {
     name: "export-ya.music",
-    icon: "note",
     href: LINKS.music,
-    meta: { en: "Userscript · JS", ru: "Юзерскрипт · JS" },
+    tech: "JavaScript, userscript",
     note: {
-      en: "Walks a Yandex Music playlist through its virtual scroller and exports every track to a text file.",
-      ru: "Проходит плейлист Яндекс Музыки через виртуальный скролл и выгружает все треки в текстовый файл.",
+      ru: "Проходит плейлист Яндекс Музыки через виртуальный скролл и выгружает все треки в текстовый файл — без потерь на длинных списках.",
+      en: "Walks a Yandex Music playlist through its virtual scroller and exports every track to a text file without dropping any on long lists.",
     },
   },
   {
     name: "Heroku",
-    icon: "box",
     href: LINKS.heroku,
-    meta: { en: "Userbot · Python", ru: "Юзербот · Python" },
+    tech: "Python, Telethon",
     note: {
-      en: "A fork of the Heroku userbot I keep patched — private modules and the glue that only makes sense after a year of running it.",
-      ru: "Форк юзербота Heroku, который держу починенным — приватные модули и клей, понятный только после года эксплуатации.",
+      ru: "Форк юзербота, который я держу починенным: свои модули и клей, понятный только после года эксплуатации.",
+      en: "A fork of the Heroku userbot I keep patched: private modules and the glue that only makes sense after a year of running it.",
     },
   },
 ];
 
 export const COPY = {
   name: "cy6su",
-  eyebrow: {
-    en: "developer · bots & small infrastructure",
-    ru: "разработчик · боты и небольшая инфраструктура",
+  nav: {
+    work: { ru: "работы", en: "work" },
+    about: { ru: "обо мне", en: "about" },
+    contact: { ru: "написать", en: "contact" },
   },
-  statement: {
-    en: "I build things that have to stay online: a VPN shop inside Telegram, a railway app for the people who actually walk the train, a window pin for Windows.",
-    ru: "Делаю то, что должно просто работать: магазин VPN внутри Telegram, приложение для тех, кто реально ходит по вагону, закрепление окон в Windows.",
-  },
-  availability: { en: "open to work", ru: "открыт к работе" },
-  metaLabels: {
-    tz: { en: "timezone", ru: "часовой пояс" },
-    focus: { en: "focus", ru: "фокус" },
-    stack: { en: "stack", ru: "стек" },
-    since: { en: "shipping since", ru: "пишу код с" },
-  },
-  metaValues: {
-    tz: "UTC+4",
-    focus: {
-      en: "bots · infrastructure",
-      ru: "боты · инфраструктура",
+  hero: {
+    title: {
+      ru: "Всё, что должно держаться",
+      en: "Things that have to hold",
     },
-    stack: "python · swift · c#",
-    since: "2019",
+    lead: {
+      ru: "Боты в Telegram, приложение для проводника, окно поверх всех окон — вещи, которым нельзя падать, пока меня нет рядом.",
+      en: "Bots in Telegram, an app for train conductors, a window that stays on top — things that can't fall over while I'm away.",
+    },
+    action: { ru: "Написать в Telegram", en: "Message me on Telegram" },
+    signed: {
+      ru: "cy6su, пишу с 2019 года, UTC+4, открыт к работе",
+      en: "cy6su, writing code since 2019, UTC+4, open to work",
+    },
   },
-  workTitle: { en: "Work", ru: "Работы" },
-  aboutTitle: { en: "About", ru: "Обо мне" },
+  work: {
+    title: { ru: "Пять вещей, которые работают", en: "Five things that keep running" },
+    link: { ru: "репозиторий", en: "repository" },
+  },
   about: {
-    en: "Most of my time goes into Python services that talk to Telegram and to panels, plus the unglamorous part — migrations, payments, keeps-alive. The rest is smaller and more fun: an iOS app for people who actually walk the train, a utility that pins a window for me. I read sources more often than docs.",
-    ru: "Большую часть времени пишу Python-сервисы, которые общаются с Telegram и панелями, и всё то непарадное, что вокруг — миграции, платежи, «чтобы не падало». Остальное мельче и интереснее: iOS-приложение для тех, кто реально ходит по вагону, утилита, которая закрепляет окно. Читаю исходники чаще, чем документацию.",
+    title: { ru: "Кто это держит", en: "Who keeps it up" },
+    body: {
+      ru: [
+        "Меня зовут cy6su. С 2019 года пишу на Python: сначала мелкие скрипты, потом сервисы, которые нельзя выключать. Больше всего времени уходит на x1lagent — магазин VPN-подписок внутри Telegram: платежи, кабинет, миграции, всё то, о чём не пишут в описаниях.",
+        "Когда задача уходит с сервера, берусь за Swift и C#. Читаю исходники чаще, чем документацию: так быстрее понять, почему оно падает именно ночью.",
+      ],
+      en: [
+        "I'm cy6su. I've been writing Python since 2019: small scripts first, then services that can't be turned off. Most of my time now goes into x1lagent, a VPN subscription shop inside Telegram — payments, cabinet, migrations, the parts nobody puts in a description.",
+        "When the job leaves the server, I take up Swift and C#. I read source code more often than docs: it's the faster way to learn why something only falls over at night.",
+      ],
+    },
   },
-  contactTitle: { en: "Contact", ru: "Контакты" },
-  contactLine: { en: "Say hi", ru: "Напиши" },
-  contactNote: {
-    en: "Telegram is the fastest way to reach me. Everything else — on GitHub.",
-    ru: "Быстрее всего — в Telegram. Остальное есть на GitHub.",
+  contact: {
+    title: { ru: "Напишите", en: "Write to me" },
+    note: {
+      ru: "Telegram — самый быстрый способ. Остальное лежит на GitHub.",
+      en: "Telegram is the fastest way. Everything else lives on GitHub.",
+    },
   },
-  theme: { en: "Toggle theme", ru: "Сменить тему" },
-  lang: { en: "Switch language", ru: "Сменить язык" },
+  footer: {
+    source: { ru: "исходники", en: "source" },
+  },
+  theme: { ru: "тьма", en: "dark" },
+  themeAlt: { ru: "свет", en: "light" },
 };
