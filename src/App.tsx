@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import AsciiField from "./AsciiField";
 import { COPY, LINKS } from "./content";
 import { LangIcon, type LangKey } from "./icons";
 import { useLang, useTheme } from "./lib";
@@ -164,6 +165,7 @@ export default function App() {
 
   return (
     <>
+      <AsciiField />
       <div className="page">
         <header className="site-header">
           <a className="wordmark" href="#top">
