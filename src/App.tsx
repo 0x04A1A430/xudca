@@ -1,14 +1,6 @@
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { COPY, LINKS } from "./content";
 import { useLang, useTheme } from "./lib";
-
-function Pill({ label, href }: { label: string; href: string }) {
-  return (
-    <a className="pill" href={href} target="_blank" rel="noopener noreferrer">
-      {label}
-    </a>
-  );
-}
 
 const GitHubIcon = () => (
   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -55,17 +47,82 @@ const ArrowUpIcon = () => (
   </svg>
 );
 
+/** The headline breathes: the weight axis follows the pointer across the column. */
+function useWeightOnPointer(target: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = target.current;
+    if (!el) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (reduce || !fine) return;
+
+    let wanted = 800;
+    let current = 800;
+    let raf = 0;
+    let running = false;
+
+    const tick = () => {
+      current += (wanted - current) * 0.16;
+      if (Math.abs(wanted - current) < 0.4) current = wanted;
+      el.style.setProperty("--wght", current.toFixed(1));
+      if (current !== wanted) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        running = false;
+      }
+    };
+
+    const start = () => {
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const onMove = (event: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / (rect.height * 6)));
+      wanted = 620 + x * 220 - y * 60;
+      start();
+    };
+
+    const onLeave = () => {
+      wanted = 800;
+      start();
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+    };
+  }, [target]);
+}
+
 export default function App() {
   const [dark, setDark] = useTheme();
   const [lang, setLang] = useLang();
   const [scrolled, setScrolled] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [iconOnly, setIconOnly] = useState(false);
+
+  useWeightOnPointer(heading);
 
   useEffect(() => {
     document.documentElement.dataset.js = "on";
     const onScroll = () => setScrolled(window.scrollY > 400);
+    const onResize = () => setIconOnly(window.innerWidth < 760);
     onScroll();
+    onResize();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   const t = <T,>(pair: { ru: T; en: T }) => pair[lang];
@@ -80,19 +137,26 @@ export default function App() {
           </svg>
         </a>
 
-        <nav className="nav">
+        <nav className="nav" aria-label="Links">
           <div className="spacer" />
           <div className="right">
-            <button type="button" className="lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")} title={t(COPY.lang)}>
+            <button type="button" className="lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")} aria-label={t(COPY.lang)}>
               {lang === "ru" ? "EN" : "RU"}
             </button>
-            <a href={LINKS.github} title="GitHub" target="_blank" rel="noopener noreferrer">
+            <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
               <GitHubIcon />
+              {!iconOnly && <span>GitHub</span>}
             </a>
-            <a href={LINKS.telegram} title="Telegram" target="_blank" rel="noopener noreferrer">
+            <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
               <TelegramIcon />
+              {!iconOnly && <span>Telegram</span>}
             </a>
-            <button type="button" className="theme" onClick={() => setDark(!dark)} title={dark ? t(COPY.themeAlt) : t(COPY.theme)}>
+            <button
+              type="button"
+              className="theme"
+              onClick={() => setDark(!dark)}
+              aria-label={dark ? t(COPY.themeAlt) : t(COPY.theme)}
+            >
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
@@ -101,23 +165,25 @@ export default function App() {
 
       <main id="top" className="main">
         <div className="prose head">
-          <h1 className="enter-early">{COPY.name}</h1>
+          <h1 className="enter-early" ref={heading}>
+            {COPY.name}
+          </h1>
         </div>
 
         <article>
           <div className="prose enter">
             <p>{t(COPY.intro)}</p>
-            {t(COPY.lines).map((line) => (
-              <p key={line.before}>
-                {line.before}{" "}
-                {line.items.map(([label, href], i) => (
-                  <Fragment key={label}>
-                    {i > 0 ? " " : null}
-                    <Pill label={label} href={href} />
-                  </Fragment>
-                ))}
-              </p>
-            ))}
+            <p className="lead-in">{t(COPY.projectsLead)}</p>
+            <ul className="projects">
+              {t(COPY.projects).map((p) => (
+                <li key={p.name}>
+                  <a href={p.href} target="_blank" rel="noopener noreferrer">
+                    {p.name}
+                  </a>
+                  <span>{p.note}</span>
+                </li>
+              ))}
+            </ul>
             <p>{t(COPY.craft)}</p>
             <hr />
             <p>{t(COPY.findMe)}</p>
@@ -143,7 +209,13 @@ export default function App() {
         </div>
       </main>
 
-      <button type="button" className={scrolled ? "to-top shown" : "to-top"} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} title={t(COPY.toTop)} aria-label={t(COPY.toTop)}>
+      <button
+        type="button"
+        className={scrolled ? "to-top shown" : "to-top"}
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        title={t(COPY.toTop)}
+        aria-label={t(COPY.toTop)}
+      >
         <ArrowUpIcon />
       </button>
     </div>

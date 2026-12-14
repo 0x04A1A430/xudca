@@ -3,11 +3,6 @@ export const LINKS = {
   telegram: "https://t.me/cy6su",
   site: "https://0x04a1a430.github.io/xudca/",
   repo: "https://github.com/0x04A1A430/xudca",
-  x1lagent: "https://github.com/0x04A1A430/remnawave-bot",
-  journey: "https://github.com/0x04A1A430/konduktor",
-  smartpins: "https://github.com/0x04A1A430/SmartPins",
-  exportya: "https://github.com/0x04A1A430/export-ya.music",
-  heroku: "https://github.com/0x04A1A430/Heroku",
 };
 
 type Bi = { ru: string; en: string };
@@ -18,14 +13,21 @@ export const COPY = {
     ru: "Привет! Я cy6su, пишу ботов и приложения, которые должны работать, пока все спят.",
     en: "Hey! I'm cy6su, I write bots and apps that have to keep working while everyone sleeps.",
   } satisfies Bi,
-  lines: {
+  projectsLead: { ru: "Что сделано", en: "What exists" } satisfies Bi,
+  projects: {
     ru: [
-      { before: "Делаю", items: [["x1lagent", LINKS.x1lagent], ["Journey.", LINKS.journey], ["SmartPins", LINKS.smartpins]] },
-      { before: "Держу в рабочем виде", items: [["Heroku", LINKS.heroku], ["export-ya.music", LINKS.exportya]] },
+      { name: "x1lagent", href: "https://github.com/0x04A1A430/remnawave-bot", note: "телеграм-бот для подписок Remnawave: кабинет, платёжные системы, рефералка" },
+      { name: "Journey.", href: "https://github.com/0x04A1A430/konduktor", note: "iOS-приложение для проводников: отсчёт до станции, маршрут по путям, работа без сети" },
+      { name: "SmartPins", href: "https://github.com/0x04A1A430/SmartPins", note: "утилита для Windows: держит окно поверх остальных по горячей клавише" },
+      { name: "export-ya.music", href: "https://github.com/0x04A1A430/export-ya.music", note: "скрипт, который выгружает плейлист Яндекс Музыки в текстовый файл" },
+      { name: "Heroku", href: "https://github.com/0x04A1A430/Heroku", note: "форк телеграм-юзербота, который я держу починенным" },
     ],
     en: [
-      { before: "Building", items: [["x1lagent", LINKS.x1lagent], ["Journey.", LINKS.journey], ["SmartPins", LINKS.smartpins]] },
-      { before: "Keeping alive", items: [["Heroku", LINKS.heroku], ["export-ya.music", LINKS.exportya]] },
+      { name: "x1lagent", href: "https://github.com/0x04A1A430/remnawave-bot", note: "Telegram bot for Remnawave subscriptions: cabinet, payments, referrals" },
+      { name: "Journey.", href: "https://github.com/0x04A1A430/konduktor", note: "iOS app for train conductors: countdown to the station, route on real tracks, works offline" },
+      { name: "SmartPins", href: "https://github.com/0x04A1A430/SmartPins", note: "Windows utility that keeps a window on top by hotkey" },
+      { name: "export-ya.music", href: "https://github.com/0x04A1A430/export-ya.music", note: "script that dumps a Yandex Music playlist into a text file" },
+      { name: "Heroku", href: "https://github.com/0x04A1A430/Heroku", note: "a Telegram userbot fork I keep from falling apart" },
     ],
   },
   craft: {

@@ -2,6 +2,9 @@
 /* Hallmark · pre-emit critique: P_ the page is a document, so it lives on type and whitespace H_ one column, one mark, no boxes or lines E_ nothing moves but a 90ms stagger on load S_ copy is short and factual R_ no badges, no stats, no skill icons V_ the only colour is ink; restraint has to carry it · weakest: it is quiet to the point of plainness, which is the reference's own trade */
 /* waive 26b · no form controls on the page */
 
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/roboto-condensed";
+
 :root {
   color-scheme: light;
   --bg: #ffffff;
@@ -9,12 +12,13 @@
   --fg-deep: #222222;
   --fg-deeper: #000000;
   --fg-light: #888888;
+  --fg-soft: #6a6a6a;
   --rule: #7d7d7d4d;
-  --pill: #88888822;
-  --pill-hover: #88888833;
+  --pill: #88888817;
+  --pill-hover: #8888882b;
   --selection: #88888844;
-  --font-body: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-label: "Roboto Condensed", "Inter", "Segoe UI", sans-serif;
+  --font-body: "Inter Variable", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-label: "Roboto Condensed Variable", "Roboto Condensed", "Inter Variable", sans-serif;
   --measure: 65ch;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -26,6 +30,7 @@ html[data-theme="dark"] {
   --fg-deep: #dddddd;
   --fg-deeper: #ffffff;
   --fg-light: #888888;
+  --fg-soft: #9c9c9c;
   --rule: #ffffff26;
   --pill: #8888882e;
   --pill-hover: #88888845;
@@ -47,8 +52,6 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.75;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 html {
@@ -140,8 +143,12 @@ a {
 
 .nav a,
 .nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 24px;
   color: inherit;
-  opacity: 0.6;
+  opacity: 0.85;
   text-decoration: none;
   background: none;
   border: 0;
@@ -168,6 +175,10 @@ a {
   width: 1.15rem;
   height: 1.15rem;
   display: block;
+}
+
+.nav a span {
+  font-size: 0.94rem;
 }
 
 .nav .lang {
@@ -203,6 +214,7 @@ a {
   margin: 0 0 0.888889em;
   font-size: 2.25em;
   font-weight: 800;
+  font-variation-settings: "wght" var(--wght, 800);
   line-height: 1.11111;
   color: var(--fg-deeper);
   text-wrap: balance;
@@ -227,7 +239,7 @@ a {
 
 .prose hr {
   width: 50px;
-  margin: 2.25em auto;
+  margin: 2.75em auto;
   border: 0;
   border-top: 1px solid var(--rule);
 }
@@ -239,7 +251,7 @@ a {
   padding: 0.25rem 0.375rem;
   border-radius: 0.25rem;
   background: var(--pill);
-  color: var(--fg-light);
+  color: var(--fg-deep);
   font-family: var(--font-label);
   font-size: 1rem;
   line-height: 1;
@@ -256,7 +268,51 @@ a {
 .pill:hover,
 .pill:focus-visible {
   background: var(--pill-hover);
+  color: var(--fg-deeper);
+}
+
+.lead-in {
+  margin-bottom: 0.6em;
   color: var(--fg-deep);
+}
+
+.projects {
+  list-style: none;
+  margin: 0 0 1.6em;
+  padding: 0;
+}
+
+.projects li {
+  display: grid;
+  grid-template-columns: minmax(0, 15ch) minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+  margin: 0 0 0.7em;
+  align-items: baseline;
+}
+
+.projects a {
+  color: var(--fg-deep) !important;
+  border-bottom: 1px solid var(--rule) !important;
+  font-weight: 500;
+  justify-self: start;
+}
+
+.projects a:hover {
+  border-bottom-color: var(--fg) !important;
+}
+
+.projects span {
+  color: var(--fg-soft);
+  font-size: 0.94em;
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .projects li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+    margin-bottom: 0.95em;
+  }
 }
 
 .social {
@@ -337,8 +393,8 @@ a {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
   place-items: center;
   border: 0;
