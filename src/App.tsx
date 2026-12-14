@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import AsciiField from "./AsciiField";
-import { COPY, LINKS } from "./content";
-import { LangIcon, type LangKey } from "./icons";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { COPY, LINKS, META, type LangKey } from "./content";
+import { LangIcon } from "./icons";
 import { useLang, useTheme } from "./lib";
+import Palette, { type PaletteItem } from "./Palette";
 
 const GitHubIcon = () => (
   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -66,8 +66,7 @@ function useWeightOnPointer(target: React.RefObject<HTMLElement | null>) {
       current += (wanted - current) * 0.16;
       if (Math.abs(wanted - current) < 0.4) current = wanted;
       el.style.setProperty("--wght", current.toFixed(1));
-      if (current !== wanted) raf = requestAnimationFrame(tick);
-      else raf = 0;
+      raf = current !== wanted ? requestAnimationFrame(tick) : 0;
     };
 
     const start = () => {
@@ -103,9 +102,14 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [iconOnly, setIconOnly] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [openProject, setOpenProject] = useState<string | null>(null);
+  const [cloned, setCloned] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useWeightOnPointer(heading);
+
+  const t = <T,>(pair: { ru: T; en: T }) => pair[lang];
 
   const toggleTheme = () => {
     const commit = () => setDark(!dark);
@@ -117,27 +121,99 @@ export default function App() {
     }
   };
 
-  const copyHandle = async () => {
+  const copy = async (value: string) => {
     try {
-      await navigator.clipboard.writeText("@cy6su");
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      await navigator.clipboard.writeText(value);
+      return true;
     } catch {
-      setCopied(false);
+      return false;
     }
   };
+
+  const copyHandle = async () => {
+    if (await copy("@cy6su")) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }
+  };
+
+  const copyClone = async (repo: string) => {
+    if (await copy(`git clone https://github.com/${repo}`)) {
+      setCloned(repo);
+      window.setTimeout(() => setCloned(null), 1600);
+    }
+  };
+
+  const goTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const paletteItems = useMemo<PaletteItem[]>(() => {
+    const projects = COPY.projects[lang].map((project) => ({
+      id: `repo-${project.name}`,
+      label: project.name,
+      hint: META[project.name].langName,
+      run: () => window.open(`https://github.com/${META[project.name].repo}`, "_blank", "noopener"),
+    }));
+
+    return [
+      ...projects,
+      {
+        id: "theme",
+        label: t(COPY.cmdTheme),
+        hint: dark ? "light" : "dark",
+        run: toggleTheme,
+      },
+      {
+        id: "lang",
+        label: t(COPY.cmdLang),
+        hint: lang === "ru" ? "en" : "ru",
+        run: () => setLang(lang === "ru" ? "en" : "ru"),
+      },
+      { id: "copy", label: t(COPY.cmdCopy), run: copyHandle },
+      { id: "top", label: t(COPY.cmdTop), hint: "↑", run: goTop },
+      {
+        id: "work",
+        label: t(COPY.sectionProjects),
+        run: () => document.getElementById("work")?.scrollIntoView({ block: "start" }),
+      },
+      {
+        id: "contact",
+        label: t(COPY.sectionContact),
+        run: () => document.getElementById("contact")?.scrollIntoView({ block: "center" }),
+      },
+      {
+        id: "telegram",
+        label: t(COPY.cmdContact),
+        hint: "@cy6su",
+        run: () => window.open(LINKS.telegram, "_blank", "noopener"),
+      },
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, dark]);
 
   useEffect(() => {
     document.documentElement.dataset.js = "on";
     const onScroll = () => setScrolled(window.scrollY > 400);
     const onResize = () => setIconOnly(window.innerWidth < 760);
+    const onKey = (event: KeyboardEvent) => {
+      const typing = /^(input|textarea)$/i.test((event.target as HTMLElement)?.tagName ?? "");
+      if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setPaletteOpen(true);
+      } else if (event.key === "/" && !typing) {
+        event.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+
     onScroll();
     onResize();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("keydown", onKey);
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const items = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    const observers: IntersectionObserver[] = [];
     if (reduce) {
       items.forEach((el) => el.classList.add("in"));
     } else {
@@ -153,19 +229,20 @@ export default function App() {
         { rootMargin: "0px 0px -12% 0px" },
       );
       items.forEach((el) => io.observe(el));
+      observers.push(io);
     }
 
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("keydown", onKey);
+      observers.forEach((io) => io.disconnect());
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const t = <T,>(pair: { ru: T; en: T }) => pair[lang];
 
   return (
     <>
-      <AsciiField />
       <div className="page">
         <header className="site-header">
           <a className="wordmark" href="#top">
@@ -175,6 +252,10 @@ export default function App() {
           <nav className="nav" aria-label="Links">
             <div className="spacer" />
             <div className="right">
+              <button type="button" className="palette-trigger" onClick={() => setPaletteOpen(true)} aria-label={t(COPY.paletteOpen)}>
+                <span>Поиск</span>
+                <kbd>⌘K</kbd>
+              </button>
               <button type="button" className="lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")} aria-label={t(COPY.lang)}>
                 {lang === "ru" ? "EN" : "RU"}
               </button>
@@ -203,33 +284,83 @@ export default function App() {
           <article>
             <div className="prose enter">
               <p className="lead">{t(COPY.intro)}</p>
-              <p className="lead-in">{t(COPY.projectsLead)}</p>
+              <p className="lead-in" id="work">
+                {t(COPY.projectsLead)}
+              </p>
               <ul className="projects">
-                {t(COPY.projects).map((p) => (
-                  <li className="reveal" key={p.name}>
-                    <LangIcon lang={p.lang as LangKey} />
-                    <a href={p.href} target="_blank" rel="noopener noreferrer">
-                      {p.name}
-                    </a>
-                    <span className="note">{p.note}</span>
-                    <span className="meta">
-                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path
-                          d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.4"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      {p.stars}
-                    </span>
-                  </li>
-                ))}
+                {COPY.projects[lang].map((project) => {
+                  const meta = META[project.name];
+                  const isOpen = openProject === project.name;
+                  const isCopied = cloned === meta.repo;
+                  return (
+                    <li className={isOpen ? "project open reveal" : "project reveal"} key={project.name}>
+                      <LangIcon lang={meta.lang as LangKey} />
+                      <a className="pname" href={`https://github.com/${meta.repo}`} target="_blank" rel="noopener noreferrer">
+                        {project.name}
+                      </a>
+                      <span className="note">{project.note}</span>
+                      <span className="meta">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path
+                            d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        {meta.stars}
+                      </span>
+                      <button
+                        type="button"
+                        className="more"
+                        aria-expanded={isOpen}
+                        aria-controls={`detail-${project.name}`}
+                        aria-label={`${t(COPY.details)}: ${project.name}`}
+                        onClick={() => setOpenProject(isOpen ? null : project.name)}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+
+                      {isOpen && (
+                        <div className="dossier" id={`detail-${project.name}`}>
+                          <dl>
+                            <div>
+                              <dt>{t(COPY.language)}</dt>
+                              <dd>{meta.langName}</dd>
+                            </div>
+                            <div>
+                              <dt>{t(COPY.starsLabel)}</dt>
+                              <dd>{meta.stars}</dd>
+                            </div>
+                            <div>
+                              <dt>{t(COPY.pushed)}</dt>
+                              <dd>{meta.pushed}</dd>
+                            </div>
+                            <div>
+                              <dt>{t(COPY.license)}</dt>
+                              <dd>{meta.license}</dd>
+                            </div>
+                          </dl>
+                          <div className="dossier-actions">
+                            <button type="button" className="ghost" onClick={() => copyClone(meta.repo)}>
+                              {isCopied ? t(COPY.copied) : t(COPY.clone)}
+                            </button>
+                            <a className="ghost" href={`https://github.com/${meta.repo}`} target="_blank" rel="noopener noreferrer">
+                              {t(COPY.open)}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               <p>{t(COPY.craft)}</p>
               <hr />
-              <p className="write">
+              <p className="write" id="contact">
                 <span>{t(COPY.beforeHandle)}</span>
                 <button type="button" className={copied ? "handle copied" : "handle"} onClick={copyHandle} aria-label={t(COPY.copy)}>
                   @cy6su
@@ -259,13 +390,17 @@ export default function App() {
         <button
           type="button"
           className={scrolled ? "to-top shown" : "to-top"}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={goTop}
           title={t(COPY.toTop)}
           aria-label={t(COPY.toTop)}
         >
           <ArrowUpIcon />
         </button>
       </div>
+
+      {paletteOpen && (
+        <Palette items={paletteItems} placeholder={t(COPY.palette)} empty={t(COPY.paletteEmpty)} onClose={() => setPaletteOpen(false)} />
+      )}
     </>
   );
 }
