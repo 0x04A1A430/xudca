@@ -70,13 +70,13 @@ export const COPY = {
   name: "cy6su",
   nav: {
     work: { ru: "работы", en: "work" },
-    about: { ru: "обо мне", en: "about" },
+    about: { ru: "о себе", en: "about" },
     contact: { ru: "написать", en: "contact" },
   },
   hero: {
     title: {
-      ru: "Всё, что должно держаться",
-      en: "Things that have to hold",
+      ru: "Сервисы, которые работают без меня",
+      en: "Services that keep running without me",
     },
     lead: {
       ru: "Боты в Telegram, приложение для проводника, окно поверх всех окон — вещи, которым нельзя падать, пока меня нет рядом.",
@@ -87,17 +87,13 @@ export const COPY = {
       ru: "cy6su, пишу с 2019 года, UTC+4, открыт к работе",
       en: "cy6su, writing code since 2019, UTC+4, open to work",
     },
-    note: {
-      ru: "начиналось как любопытство",
-      en: "it started as curiosity",
-    },
   },
   work: {
-    title: { ru: "Пять вещей, которые работают", en: "Five things that keep running" },
+    title: { ru: "Работы", en: "Work" },
     link: { ru: "репозиторий", en: "repository" },
   },
   about: {
-    title: { ru: "Кто это держит", en: "Who keeps it up" },
+    title: { ru: "Коротко о себе", en: "A few words" },
     body: {
       ru: [
         "Меня зовут cy6su. С 2019 года пишу на Python: сначала мелкие скрипты, потом сервисы, которые нельзя выключать. Больше всего времени уходит на x1lagent — магазин VPN-подписок внутри Telegram: платежи, кабинет, миграции, всё то, о чём не пишут в описаниях.",
@@ -115,14 +111,14 @@ export const COPY = {
       ru: "Telegram — самый быстрый способ. Остальное лежит на GitHub.",
       en: "Telegram is the fastest way. Everything else lives on GitHub.",
     },
-    signature: {
-      ru: "отвечаю обычно в тот же вечер",
-      en: "i usually answer the same evening",
+    aside: {
+      ru: "Отвечаю обычно в тот же вечер.",
+      en: "I usually answer the same evening.",
     },
   },
   footer: {
     source: { ru: "исходники", en: "source" },
-    clock: { ru: "сейчас у меня", en: "my time is" },
+    clock: { ru: "сейчас", en: "my time" },
   },
   theme: { ru: "тьма", en: "dark" },
   themeAlt: { ru: "свет", en: "light" },

@@ -108,7 +108,6 @@ export default function App() {
             </a>
           </p>
           <p className="signed">{t(COPY.hero.signed)}</p>
-          <p className="handnote">{t(COPY.hero.note)}</p>
         </section>
 
         <section className="work" id="work">
@@ -147,14 +146,14 @@ export default function App() {
             @cy6su
           </a>
           <p className="note">{t(COPY.contact.note)}</p>
-          <p className="handnote">{t(COPY.contact.signature)}</p>
+          <p className="aside">{t(COPY.contact.aside)}</p>
         </section>
       </main>
 
       <footer className="colophon">
         <span>© 2026 cy6su</span>
         <span className="clock">
-          {t(COPY.footer.clock)} {clock}
+          {t(COPY.footer.clock)} {clock}, UTC+4
         </span>
         <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
           {t(COPY.footer.source)}
