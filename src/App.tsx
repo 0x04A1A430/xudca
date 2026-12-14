@@ -9,6 +9,8 @@ import {
 } from "react-icons/md";
 import { SiDiscord, SiGithub, SiGmail, SiTelegram, SiVk } from "react-icons/si";
 import Background from "./components/Background";
+import SmoothCursor from "./components/SmoothCursor";
+import SmoothScroll from "./components/SmoothScroll";
 import ProjectCard from "./components/ProjectCard";
 import TechInventory from "./components/TechInventory";
 import { PROJECTS } from "./constants";

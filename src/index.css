@@ -130,3 +130,41 @@ main {
     overflow-x: hidden;
   }
 }
+
+/* Trailing cursor ring (pointer devices only) */
+.smooth-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(220 38 38 / 0.45);
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition:
+    width 0.2s ease,
+    height 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .smooth-cursor {
+    opacity: 1;
+  }
+}
+
+.smooth-cursor[data-hovering="true"] {
+  width: 56px;
+  height: 56px;
+  border-color: rgb(220 38 38 / 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smooth-cursor {
+    display: none;
+  }
+}
