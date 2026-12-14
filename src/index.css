@@ -16,6 +16,8 @@
   --fg-light: #888888;
   --fg-soft: #6a6a6a;
   --rule: #7d7d7d4d;
+  --paper-line: #14110f12;
+  --paper-glow: #ffffffcc;
   --pill: #88888817;
   --pill-hover: #8888882b;
   --selection: #88888844;
@@ -47,6 +49,8 @@ html[data-theme="dark"] {
   --fg-light: #888888;
   --fg-soft: #9c9c9c;
   --rule: #ffffff26;
+  --paper-line: #f6f1e714;
+  --paper-glow: #ffffff0d;
   --pill: #8888882e;
   --pill-hover: #88888845;
   --selection: #8888884d;
@@ -83,6 +87,8 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image: none;
+  background-color: var(--bg);
+  position: relative;
   color: var(--fg);
   font-family: var(--font-body);
   font-size: 16px;
@@ -410,13 +416,6 @@ html[data-js="on"] .copied-flag {
 
 /* ---------- footer ---------- */
 
-.copyright {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 3rem;
-  color: var(--fg-light);
-}
 
 .small {
   font-size: 0.875rem;
@@ -426,16 +425,7 @@ html[data-js="on"] .copied-flag {
   opacity: 0.75;
 }
 
-.copyright a {
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.25s var(--ease);
-}
 
-.copyright a:hover {
-  border-bottom-color: var(--rule);
-}
 
 .to-top {
   position: fixed;
@@ -688,4 +678,29 @@ html[data-js="on"] .copied-flag {
 .act:hover {
   color: var(--fg-deep);
   border-bottom-color: var(--rule);
+}
+
+/* ---------- the sheet the page is printed on ---------- */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(120% 90% at 50% -20%, var(--paper-glow), transparent 70%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      var(--paper-line) 27px,
+      var(--paper-line) 28px
+    );
+  background-attachment: fixed, fixed;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
 }

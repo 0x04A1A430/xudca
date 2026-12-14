@@ -321,14 +321,6 @@ export default function App() {
             </div>
           </article>
 
-          <div className="prose copyright">
-            <span className="small muted">© 2026 cy6su</span>
-            <span className="small muted">
-              <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
-                {t(COPY.source)}
-              </a>
-            </span>
-          </div>
         </main>
 
         <button
