@@ -8,15 +8,8 @@
 :root {
   color-scheme: light;
   --bg: #fbf9f3;
-  --bg-tint: #efe9db;
-  --grain: 0.035;
-  --bg-glow: #f2e7d0;
-  --bg-glow-2: #e7eef0;
-  --grid-line: #14110f0b;
   --mask-solid: #000;
   --ascii-ink: #14110f;
-  --grain-blend: multiply;
-  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
   --fg: #555555;
   --fg-deep: #222222;
   --fg-deeper: #000000;
@@ -46,14 +39,8 @@
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0b0a09;
-  --bg-tint: #16140f;
-  --grain: 0.05;
-  --bg-glow: #1c1811;
-  --bg-glow-2: #101418;
-  --grid-line: #f6f1e70d;
   --mask-solid: #000;
   --ascii-ink: #f6f1e7;
-  --grain-blend: soft-light;
   --fg: #bbbbbb;
   --fg-deep: #dddddd;
   --fg-deeper: #ffffff;
@@ -95,11 +82,7 @@ html {
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(72% 56% at 6% -8%, var(--bg-glow), transparent 62%),
-    radial-gradient(64% 52% at 97% 105%, var(--bg-glow-2), transparent 64%),
-    radial-gradient(120% 70% at 50% -8%, var(--bg-tint), transparent 62%);
-  background-attachment: fixed;
+  background-image: none;
   color: var(--fg);
   font-family: var(--font-body);
   font-size: 16px;
@@ -109,17 +92,6 @@ body {
 }
 
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: var(--grain-url);
-  background-size: 180px 180px;
-  opacity: var(--grain);
-  mix-blend-mode: var(--grain-blend);
-}
 
 ::selection {
   background: var(--selection);
@@ -326,7 +298,7 @@ body::before {
 
 .projects li {
   display: grid;
-  grid-template-columns: 18px minmax(0, 15ch) minmax(0, 1fr) auto 1.5rem;
+  grid-template-columns: 18px minmax(0, 15ch) minmax(0, 1fr) auto auto;
   gap: 0.15rem 0.9rem;
   align-items: baseline;
   margin: 0 0 0.8em;
@@ -566,7 +538,7 @@ html[data-js="on"] .copied-flag {
   }
 
   .projects li {
-    grid-template-columns: 18px minmax(0, 1fr) auto 1.5rem;
+    grid-template-columns: 18px minmax(0, 1fr) auto auto;
     gap: 0.15rem 0.7rem;
     margin-bottom: 1em;
   }
@@ -594,34 +566,9 @@ html[data-js="on"] .copied-flag {
 
 /* ---------- project dossiers ---------- */
 
-.project .more {
-  align-self: center;
-  justify-self: end;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-light);
-  cursor: pointer;
-  transition: color 0.2s var(--ease), transform 0.2s var(--ease);
-}
 
-.project .more svg {
-  width: 1rem;
-  height: 1rem;
-}
 
-.project .more:hover {
-  color: var(--fg-deep);
-}
 
-.project.open .more {
-  transform: rotate(180deg);
-  color: var(--fg-deep);
-}
 
 .dossier {
   grid-column: 1 / -1;
@@ -664,142 +611,6 @@ html[data-js="on"] .copied-flag {
   gap: 0.5rem;
 }
 
-.ghost {
-  font: inherit;
-  font-size: 0.88rem;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--pill);
-  color: var(--fg-deep);
-  cursor: var(--cursor-pointer);
-  text-decoration: none;
-  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
-}
-
-.ghost:hover {
-  border-color: var(--fg);
-  background: none;
-}
-
-/* ---------- palette ---------- */
-
-.palette-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font: inherit;
-  font-size: 0.85rem;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  opacity: 0.65;
-  cursor: var(--cursor-pointer);
-  transition: opacity 0.2s var(--ease);
-}
-
-.palette-trigger:hover {
-  opacity: 1;
-}
-
-.palette-trigger kbd {
-  font-family: var(--font-label);
-  font-size: 0.75rem;
-  padding: 0.1rem 0.3rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  color: var(--fg-light);
-}
-
-.palette-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: start center;
-  padding: min(18vh, 9rem) 1rem 1rem;
-  background: color-mix(in oklab, var(--fg-deeper) 22%, transparent);
-  backdrop-filter: blur(2px);
-}
-
-.palette {
-  width: min(34rem, 100%);
-  background: var(--bg);
-  border: 1px solid var(--fg-light);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.palette-input {
-  width: 100%;
-  font: inherit;
-  font-size: 1rem;
-  padding: 0.85rem 1rem;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  background: none;
-  color: var(--fg-deeper);
-  outline: none;
-  cursor: var(--cursor-text);
-}
-
-.palette-list {
-  list-style: none;
-  margin: 0;
-  padding: 0.3rem;
-  max-height: min(52vh, 22rem);
-  overflow-y: auto;
-}
-
-.palette-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0.7rem;
-  border-radius: 2px;
-  cursor: var(--cursor-pointer);
-}
-
-.palette-item.active {
-  background: var(--pill);
-}
-
-.palette-hint {
-  color: var(--fg-light);
-  font-family: var(--font-label);
-  font-size: 0.85rem;
-}
-
-.palette-empty {
-  padding: 0.9rem 0.7rem;
-  color: var(--fg-light);
-}
-
-@media (max-width: 760px) {
-  .palette-trigger span {
-    display: none;
-  }
-
-  .dossier {
-    align-items: start;
-  }
-}
-
-/* ---------- background grid ---------- */
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(120% 90% at 50% 20%, var(--mask-solid) 40%, transparent 80%);
-}
 
 /* ---------- easter egg ---------- */
 
@@ -855,4 +666,26 @@ body::after {
   .rain {
     display: none;
   }
+}
+
+/* ---------- text actions ---------- */
+
+.act {
+  justify-self: end;
+  white-space: nowrap;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--fg-soft);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 0;
+  text-decoration: none;
+  cursor: var(--cursor-pointer);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.act:hover {
+  color: var(--fg-deep);
+  border-bottom-color: var(--rule);
 }
