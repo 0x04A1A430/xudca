@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { COPY, LINKS } from "./content";
+import InkField from "./InkField";
+import { LangIcon, type LangKey } from "./icons";
 import { useLang, useTheme } from "./lib";
 
 const GitHubIcon = () => (
@@ -59,24 +61,17 @@ function useWeightOnPointer(target: React.RefObject<HTMLElement | null>) {
     let wanted = 800;
     let current = 800;
     let raf = 0;
-    let running = false;
 
     const tick = () => {
       current += (wanted - current) * 0.16;
       if (Math.abs(wanted - current) < 0.4) current = wanted;
       el.style.setProperty("--wght", current.toFixed(1));
-      if (current !== wanted) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        running = false;
-      }
+      if (current !== wanted) raf = requestAnimationFrame(tick);
+      else raf = 0;
     };
 
     const start = () => {
-      if (!running) {
-        running = true;
-        raf = requestAnimationFrame(tick);
-      }
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     const onMove = (event: PointerEvent) => {
@@ -106,10 +101,31 @@ export default function App() {
   const [dark, setDark] = useTheme();
   const [lang, setLang] = useLang();
   const [scrolled, setScrolled] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
   const [iconOnly, setIconOnly] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useWeightOnPointer(heading);
+
+  const toggleTheme = () => {
+    const commit = () => setDark(!dark);
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+    if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      doc.startViewTransition(commit);
+    } else {
+      commit();
+    }
+  };
+
+  const copyHandle = async () => {
+    try {
+      await navigator.clipboard.writeText("@cy6su");
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   useEffect(() => {
     document.documentElement.dataset.js = "on";
@@ -119,6 +135,26 @@ export default function App() {
     onResize();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const items = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    if (reduce) {
+      items.forEach((el) => el.classList.add("in"));
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -12% 0px" },
+      );
+      items.forEach((el) => io.observe(el));
+    }
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
@@ -128,96 +164,115 @@ export default function App() {
   const t = <T,>(pair: { ru: T; en: T }) => pair[lang];
 
   return (
-    <div className="page">
-      <header className="site-header">
-        <a className="logo" href="#top" aria-label={COPY.name}>
-          <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="7" className="ring" />
-            <path d="M50 16v34l24 17" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" className="hand" />
-          </svg>
-        </a>
+    <>
+      <InkField />
+      <div className="page">
+        <header className="site-header">
+          <a className="logo" href="#top" aria-label={COPY.name}>
+            <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="7" className="ring" />
+              <path d="M50 16v34l24 17" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" className="hand" />
+            </svg>
+          </a>
 
-        <nav className="nav" aria-label="Links">
-          <div className="spacer" />
-          <div className="right">
-            <button type="button" className="lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")} aria-label={t(COPY.lang)}>
-              {lang === "ru" ? "EN" : "RU"}
-            </button>
-            <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
-              <GitHubIcon />
-              {!iconOnly && <span>GitHub</span>}
-            </a>
-            <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
-              <TelegramIcon />
-              {!iconOnly && <span>Telegram</span>}
-            </a>
-            <button
-              type="button"
-              className="theme"
-              onClick={() => setDark(!dark)}
-              aria-label={dark ? t(COPY.themeAlt) : t(COPY.theme)}
-            >
-              {dark ? <SunIcon /> : <MoonIcon />}
-            </button>
-          </div>
-        </nav>
-      </header>
-
-      <main id="top" className="main">
-        <div className="prose head">
-          <h1 className="enter-early" ref={heading}>
-            {COPY.name}
-          </h1>
-        </div>
-
-        <article>
-          <div className="prose enter">
-            <p className="lead">{t(COPY.intro)}</p>
-            <p className="lead-in">{t(COPY.projectsLead)}</p>
-            <ul className="projects">
-              {t(COPY.projects).map((p) => (
-                <li key={p.name}>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer">
-                    {p.name}
-                  </a>
-                  <span>{p.note}</span>
-                </li>
-              ))}
-            </ul>
-            <p>{t(COPY.craft)}</p>
-            <hr />
-            <p>{t(COPY.findMe)}</p>
-            <p className="social">
+          <nav className="nav" aria-label="Links">
+            <div className="spacer" />
+            <div className="right">
+              <button type="button" className="lang" onClick={() => setLang(lang === "ru" ? "en" : "ru")} aria-label={t(COPY.lang)}>
+                {lang === "ru" ? "EN" : "RU"}
+              </button>
               <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
-                <GitHubIcon /> GitHub
+                <GitHubIcon />
+                {!iconOnly && <span>GitHub</span>}
               </a>
               <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
-                <TelegramIcon /> Telegram
+                <TelegramIcon />
+                {!iconOnly && <span>Telegram</span>}
               </a>
-            </p>
-            <p>{t(COPY.orWrite)}</p>
+              <button type="button" className="theme" onClick={toggleTheme} aria-label={dark ? t(COPY.themeAlt) : t(COPY.theme)}>
+                {dark ? <SunIcon /> : <MoonIcon />}
+              </button>
+            </div>
+          </nav>
+        </header>
+
+        <main id="top" className="main">
+          <div className="prose head">
+            <h1 className="enter-early" ref={heading}>
+              {COPY.name}
+            </h1>
           </div>
-        </article>
 
-        <div className="prose copyright">
-          <span className="small muted">© 2026 cy6su</span>
-          <span className="small muted">
-            <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
-              {t(COPY.source)}
-            </a>
-          </span>
-        </div>
-      </main>
+          <article>
+            <div className="prose enter">
+              <p className="lead">{t(COPY.intro)}</p>
+              <p className="lead-in">{t(COPY.projectsLead)}</p>
+              <ul className="projects">
+                {t(COPY.projects).map((p) => (
+                  <li className="reveal" key={p.name}>
+                    <LangIcon lang={p.lang as LangKey} />
+                    <a href={p.href} target="_blank" rel="noopener noreferrer">
+                      {p.name}
+                    </a>
+                    <span className="note">{p.note}</span>
+                    <span className="meta">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path
+                          d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      {p.stars}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p>{t(COPY.craft)}</p>
+              <hr />
+              <p>{t(COPY.findMe)}</p>
+              <p className="social">
+                <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
+                  <GitHubIcon /> GitHub
+                </a>
+                <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
+                  <TelegramIcon /> Telegram
+                </a>
+              </p>
+              <p className="write">
+                <span>{t(COPY.orWrite).split("@cy6su")[0]}</span>
+                <button type="button" className={copied ? "handle copied" : "handle"} onClick={copyHandle} aria-label={t(COPY.copy)}>
+                  @cy6su
+                  <span className="copied-flag" aria-live="polite">
+                    {copied ? t(COPY.copied) : ""}
+                  </span>
+                </button>
+              </p>
+            </div>
+          </article>
 
-      <button
-        type="button"
-        className={scrolled ? "to-top shown" : "to-top"}
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        title={t(COPY.toTop)}
-        aria-label={t(COPY.toTop)}
-      >
-        <ArrowUpIcon />
-      </button>
-    </div>
+          <div className="prose copyright">
+            <span className="small muted">© 2026 cy6su</span>
+            <span className="small muted">
+              <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">
+                {t(COPY.source)}
+              </a>
+            </span>
+          </div>
+        </main>
+
+        <button
+          type="button"
+          className={scrolled ? "to-top shown" : "to-top"}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          title={t(COPY.toTop)}
+          aria-label={t(COPY.toTop)}
+        >
+          <ArrowUpIcon />
+        </button>
+      </div>
+    </>
   );
 }
