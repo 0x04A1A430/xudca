@@ -81,4 +81,5 @@ export const COPY = {
   cmdContact: { ru: "Написать в Telegram", en: "Write on Telegram" } satisfies Bi,
   sectionProjects: { ru: "Раздел: работы", en: "Section: work" } satisfies Bi,
   sectionContact: { ru: "Раздел: контакт", en: "Section: contact" } satisfies Bi,
+  egg: { ru: "↑↑↓↓←→←→BA — нашёл", en: "↑↑↓↓←→←→BA — found" } satisfies Bi,
 };

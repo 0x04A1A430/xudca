@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { COPY, LINKS, META, type LangKey } from "./content";
 import { LangIcon } from "./icons";
 import { useLang, useTheme } from "./lib";
+import { PixelRain, useKonami } from "./eggs";
 import Palette, { type PaletteItem } from "./Palette";
 
 const GitHubIcon = () => (
@@ -105,9 +106,12 @@ export default function App() {
   const [openProject, setOpenProject] = useState<string | null>(null);
   const [cloned, setCloned] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [rain, setRain] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useWeightOnPointer(heading);
+  useKonami(() => setRain(true));
 
   const t = <T,>(pair: { ru: T; en: T }) => pair[lang];
 
@@ -212,19 +216,20 @@ export default function App() {
     window.addEventListener("keydown", onKey);
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const items = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    const items = Array.from(document.querySelectorAll<HTMLElement>(".reveal[data-key]"));
     const observers: IntersectionObserver[] = [];
     if (reduce) {
-      items.forEach((el) => el.classList.add("in"));
+      setSeen(items.map((el) => el.dataset.key ?? ""));
     } else {
       const io = new IntersectionObserver(
         (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("in");
-              io.unobserve(entry.target);
-            }
-          });
+          const fresh = entries
+            .filter((entry) => entry.isIntersecting)
+            .map((entry) => (entry.target as HTMLElement).dataset.key ?? "");
+          if (fresh.length) {
+            setSeen((current) => [...current, ...fresh.filter((key) => !current.includes(key))]);
+            entries.filter((entry) => entry.isIntersecting).forEach((entry) => io.unobserve(entry.target));
+          }
         },
         { rootMargin: "0px 0px -12% 0px" },
       );
@@ -293,7 +298,11 @@ export default function App() {
                   const isOpen = openProject === project.name;
                   const isCopied = cloned === meta.repo;
                   return (
-                    <li className={isOpen ? "project open reveal" : "project reveal"} key={project.name}>
+                    <li
+                      className={`project reveal ${seen.includes(project.name) ? "in" : ""} ${isOpen ? "open" : ""}`}
+                      data-key={project.name}
+                      key={project.name}
+                    >
                       <LangIcon lang={meta.lang as LangKey} />
                       <a className="pname" href={`https://github.com/${meta.repo}`} target="_blank" rel="noopener noreferrer">
                         {project.name}
@@ -397,6 +406,13 @@ export default function App() {
           <ArrowUpIcon />
         </button>
       </div>
+
+      {rain && <PixelRain onDone={() => setRain(false)} />}
+      {rain && (
+        <p className="egg-toast" role="status">
+          {t(COPY.egg)}
+        </p>
+      )}
 
       {paletteOpen && (
         <Palette items={paletteItems} placeholder={t(COPY.palette)} empty={t(COPY.paletteEmpty)} onClose={() => setPaletteOpen(false)} />

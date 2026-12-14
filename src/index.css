@@ -9,7 +9,11 @@
   color-scheme: light;
   --bg: #fbf9f3;
   --bg-tint: #efe9db;
-  --grain: 0.045;
+  --grain: 0.035;
+  --bg-glow: #f2e7d0;
+  --bg-glow-2: #e7eef0;
+  --grid-line: #14110f0b;
+  --mask-solid: #000;
   --ascii-ink: #14110f;
   --grain-blend: multiply;
   --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -43,7 +47,11 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0b0a09;
   --bg-tint: #16140f;
-  --grain: 0.06;
+  --grain: 0.05;
+  --bg-glow: #1c1811;
+  --bg-glow-2: #101418;
+  --grid-line: #f6f1e70d;
+  --mask-solid: #000;
   --ascii-ink: #f6f1e7;
   --grain-blend: soft-light;
   --fg: #bbbbbb;
@@ -87,7 +95,11 @@ html {
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image: radial-gradient(120% 70% at 50% -8%, var(--bg-tint), transparent 62%);
+  background-image:
+    radial-gradient(72% 56% at 6% -8%, var(--bg-glow), transparent 62%),
+    radial-gradient(64% 52% at 97% 105%, var(--bg-glow-2), transparent 64%),
+    radial-gradient(120% 70% at 50% -8%, var(--bg-tint), transparent 62%);
+  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-body);
   font-size: 16px;
@@ -714,9 +726,8 @@ html[data-js="on"] .copied-flag {
 .palette {
   width: min(34rem, 100%);
   background: var(--bg);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--fg-light);
   border-radius: 3px;
-  box-shadow: 0 24px 60px -28px color-mix(in oklab, var(--fg-deeper) 45%, transparent);
   overflow: hidden;
 }
 
@@ -772,5 +783,76 @@ html[data-js="on"] .copied-flag {
 
   .dossier {
     align-items: start;
+  }
+}
+
+/* ---------- background grid ---------- */
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(120% 90% at 50% 20%, var(--mask-solid) 40%, transparent 80%);
+}
+
+/* ---------- easter egg ---------- */
+
+.rain {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: clip;
+}
+
+.rain span {
+  position: absolute;
+  top: -0.5rem;
+  display: block;
+  background: var(--fg-deep);
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 104vh, 0);
+    opacity: 0;
+  }
+}
+
+.egg-toast {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 31;
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  color: var(--fg-soft);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.65rem;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain {
+    display: none;
   }
 }
