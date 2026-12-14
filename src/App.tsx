@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { COPY, LINKS } from "./content";
-import InkField from "./InkField";
 import { LangIcon, type LangKey } from "./icons";
 import { useLang, useTheme } from "./lib";
 
@@ -165,14 +164,10 @@ export default function App() {
 
   return (
     <>
-      <InkField />
       <div className="page">
         <header className="site-header">
-          <a className="logo" href="#top" aria-label={COPY.name}>
-            <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-              <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="7" className="ring" />
-              <path d="M50 16v34l24 17" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" className="hand" />
-            </svg>
+          <a className="wordmark" href="#top">
+            {COPY.name}
           </a>
 
           <nav className="nav" aria-label="Links">
@@ -232,23 +227,19 @@ export default function App() {
               </ul>
               <p>{t(COPY.craft)}</p>
               <hr />
-              <p>{t(COPY.findMe)}</p>
-              <p className="social">
-                <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
-                  <GitHubIcon /> GitHub
-                </a>
-                <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">
-                  <TelegramIcon /> Telegram
-                </a>
-              </p>
               <p className="write">
-                <span>{t(COPY.orWrite).split("@cy6su")[0]}</span>
+                <span>{t(COPY.beforeHandle)}</span>
                 <button type="button" className={copied ? "handle copied" : "handle"} onClick={copyHandle} aria-label={t(COPY.copy)}>
                   @cy6su
                   <span className="copied-flag" aria-live="polite">
                     {copied ? t(COPY.copied) : ""}
                   </span>
                 </button>
+                <span>{t(COPY.afterHandle)}</span>
+                <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
+                  GitHub
+                </a>
+                <span>.</span>
               </p>
             </div>
           </article>
